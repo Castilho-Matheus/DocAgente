@@ -2,7 +2,7 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: semana 1 em andamento — ingestão de texto (.md/.txt) com chunking e busca por chunk com citação de trecho. Ainda não é um sistema em produção.
+> Status: semana 1 em andamento — ingestão de .md/.txt/.pdf com chunking e busca por chunk com citação de trecho (e página, em PDF). Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
@@ -27,6 +27,7 @@ Sem Docker:
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
+python scripts/gerar_exemplo_pdf.py  # gera o PDF fictício de exemplo (não versionado)
 uvicorn app.main:app --reload
 pytest
 ```

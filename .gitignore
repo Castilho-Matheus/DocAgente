@@ -8,13 +8,4 @@ data/index/
 *.db
 .DS_Store
 *.egg-info/
-
-
-
-
-
-
-
-
-
-
+data/exemplos/edital-bolsa.pdf

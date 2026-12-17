@@ -1,6 +1,6 @@
-"""Ingestao de documentos de texto: chunking puro e testavel.
+"""Ingestao de documentos: extracao de texto (.md/.txt/.pdf) e chunking.
 
-Semana 1: apenas .md/.txt (PDF fica para a sessao seguinte). Cada chunk
+Cada chunk
 carrega documento, indice e posicao inicial no texto original, para a
 citacao ser verificavel: texto[inicio:inicio+len(chunk)] == chunk.
 IDs sao deterministicos ("documento#indice"), sem UUID aleatorio, para
@@ -65,3 +65,20 @@ def dividir_em_chunks(
             proximo = espaco + 1
         inicio = proximo
     return chunks
+
+
+def extrair_paginas_pdf(caminho) -> list[str]:
+    """Extrai o texto de um PDF, uma string por pagina.
+
+    Paginas sem texto extraivel (ex.: PDF escaneado como imagem) voltam
+    como string vazia — OCR esta fora do escopo do prototipo. PDF invalido
+    levanta ValueError, para a falha ser visivel em vez de silenciosa.
+    """
+    from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
+
+    try:
+        leitor = PdfReader(str(caminho))
+        return [(pagina.extract_text() or "") for pagina in leitor.pages]
+    except (PdfReadError, OSError) as erro:
+        raise ValueError(f"nao foi possivel ler o PDF: {caminho}") from erro
