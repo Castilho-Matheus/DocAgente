@@ -2,7 +2,7 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: esqueleto inicial (semana 1). Ainda não é um sistema em produção.
+> Status: semana 1 em andamento — ingestão de texto (.md/.txt) com chunking e busca por chunk com citação de trecho. Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
@@ -10,6 +10,7 @@ Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling,
 ## Arquitetura planejada
 - `app/` — API FastAPI (`/health`, `/documentos`, `/perguntas`)
 - `app/tools.py` — ferramentas testáveis: `buscar_documentos`, `ler_trecho`, `listar_documentos`
+- `app/ingestao.py` — chunking puro (800 caracteres, 120 de overlap) com metadados de posição para citação verificável
 - `mcp_server/` — servidor MCP expondo as mesmas ferramentas (semana 3)
 - `evals/` — perguntas com respostas esperadas: acerto, citação correta e recusa sem base
 - `data/exemplos/` — apenas documentos fictícios/públicos de exemplo
