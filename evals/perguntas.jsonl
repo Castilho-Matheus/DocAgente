@@ -1,0 +1,2 @@
+{"pergunta": "Qual o horario de atendimento da secretaria?", "esperado": "responder_com_citacao"}
+{"pergunta": "Qual a previsao do tempo amanha?", "esperado": "recusar_sem_base"}
