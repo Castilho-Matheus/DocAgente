@@ -2,13 +2,14 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: semana 1 em andamento — ingestão de .md/.txt/.pdf com chunking e busca por chunk com citação de trecho (e página, em PDF). Ainda não é um sistema em produção.
+> Status: semana 2 em andamento — laço de agente com registro de ferramentas e provedor mock extrativo (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem; o provedor real de LLM entra como adaptador atrás da mesma interface). Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
 
 ## Arquitetura planejada
 - `app/` — API FastAPI (`/health`, `/documentos`, `/perguntas`)
+- `app/agente.py` — laço do agente, registro de ferramentas com schemas e travas de citação/recusa fora do provedor
 - `app/tools.py` — ferramentas testáveis: `buscar_documentos`, `ler_trecho`, `listar_documentos`
 - `app/ingestao.py` — chunking puro (800 caracteres, 120 de overlap) com metadados de posição para citação verificável
 - `mcp_server/` — servidor MCP expondo as mesmas ferramentas (semana 3)
@@ -43,3 +44,10 @@ pytest
 2. Tool calling + modo mock, citações, trava de "não sei", logs, Docker.
 3. Servidor MCP, evals com relatório, CI, deploy público.
 4. (Bônus) Página simples de chat e comparação de modelos/prompts.
+
+## Exemplo (modo mock)
+
+Pergunta: "qual o horário de atendimento da secretaria?" → o agente chama
+`buscar_documentos`, responde de forma extrativa citando o documento e
+devolve o rastro em `ferramentas_chamadas`. Sem base nos documentos, a
+resposta é "não sei" — trava determinística, fora do provedor.

@@ -1,10 +1,18 @@
-"""API FastAPI minima do DocAgente (esqueleto da semana 1)."""
+"""API FastAPI do DocAgente: perguntas passam pelo laco do agente."""
+import os
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from app.tools import buscar_documentos, listar_documentos
+from app.agente import executar_agente
+from app.tools import listar_documentos
 
-app = FastAPI(title="DocAgente", version="0.1.0")
+app = FastAPI(title="DocAgente", version="0.2.0")
+
+
+def modo() -> str:
+    # Provedor real entra atras da mesma interface; hoje so o mock existe.
+    return os.getenv("LLM_PROVIDER", "mock")
 
 
 class Pergunta(BaseModel):
@@ -13,7 +21,7 @@ class Pergunta(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "modo": "mock"}
+    return {"status": "ok", "modo": modo()}
 
 
 @app.get("/documentos")
@@ -23,11 +31,5 @@ def documentos() -> dict:
 
 @app.post("/perguntas")
 def perguntas(pergunta: Pergunta) -> dict:
-    fontes = buscar_documentos(pergunta.texto)
-    if not fontes:
-        # Trava deterministica: sem base, nao inventa.
-        return {"resposta": "Nao sei: nao encontrei base nos documentos.", "fontes": []}
-    return {
-        "resposta": "Resposta em modo mock a partir das fontes encontradas.",
-        "fontes": fontes,
-    }
+    resultado = executar_agente(pergunta.texto)
+    return {**resultado, "modo": modo()}
