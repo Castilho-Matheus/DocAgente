@@ -1,0 +1,122 @@
+"""Adaptador de provedor real: API compativel com OpenAI (chat completions).
+
+Um unico adaptador para o formato que varios provedores falam, com
+base_url/chave/modelo por variavel de ambiente. Padrao pensado para a
+Groq gratuita (openai/gpt-oss-20b); OpenAI ou xAI (Grok) entram trocando
+tres variaveis, sem tocar em codigo. A chave fica so no .env local,
+nunca versionada. O mock continua sendo o padrao (CI/evals sem custo).
+
+As travas de citacao/recusa continuam fora daqui, no laco (app/agente.py):
+este adaptador so traduz o protocolo e extrai as citacoes [chunk_id] do
+texto final para o laco validar.
+"""
+import json
+import os
+import re
+
+import httpx
+
+from app.agente import ErroProvedor
+
+PROMPT_SISTEMA = (
+    "Voce responde perguntas sobre documentos usando as ferramentas. "
+    "Responda somente a partir dos trechos devolvidos pelas ferramentas, "
+    "citando cada trecho usado no formato [chunk_id]. Se as ferramentas "
+    "nao trouxerem base suficiente, diga que nao sabe. Nunca invente "
+    "citacoes nem informacao fora dos trechos."
+)
+
+_CITACAO = re.compile(r"\[([^\[\]]+#[^\[\]]+)\]")
+
+
+class ProvedorCompativelOpenAI:
+    def __init__(
+        self,
+        base_url: str | None = None,
+        chave: str | None = None,
+        modelo: str | None = None,
+        cliente: httpx.Client | None = None,
+    ):
+        self.base_url = (base_url or os.getenv(
+            "LLM_BASE_URL", "https://api.groq.com/openai/v1")).rstrip("/")
+        self.chave = chave or os.getenv("LLM_API_KEY", "")
+        self.modelo = modelo or os.getenv("LLM_MODELO", "openai/gpt-oss-20b")
+        self.timeout = float(os.getenv("LLM_TIMEOUT_SEGUNDOS", "30"))
+        self.max_tokens = int(os.getenv("LLM_MAX_TOKENS", "600"))
+        self._cliente = cliente or httpx.Client(timeout=self.timeout, trust_env=False)
+
+    def _traduzir_mensagens(self, mensagens: list[dict]) -> list[dict]:
+        traduzidas = [{"role": "system", "content": PROMPT_SISTEMA}]
+        for m in mensagens:
+            if m["papel"] == "usuario":
+                traduzidas.append({"role": "user", "content": m["conteudo"]})
+            elif m["papel"] == "assistente_chamada":
+                traduzidas.append({
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [{
+                        "id": m["id"],
+                        "type": "function",
+                        "function": {"name": m["nome"],
+                                     "arguments": json.dumps(m["argumentos"])},
+                    }],
+                })
+            elif m["papel"] == "ferramenta":
+                conteudo = m.get("erro") or json.dumps(m["resultado"], ensure_ascii=False)
+                traduzidas.append({
+                    "role": "tool",
+                    "tool_call_id": m.get("id", "chamada-0"),
+                    "content": conteudo,
+                })
+        return traduzidas
+
+    @staticmethod
+    def _traduzir_ferramentas(ferramentas: list[dict]) -> list[dict]:
+        return [{
+            "type": "function",
+            "function": {
+                "name": f["nome"],
+                "description": f["descricao"],
+                "parameters": f["parametros"],
+            },
+        } for f in ferramentas]
+
+    def decidir(self, mensagens: list[dict], ferramentas: list[dict]) -> dict:
+        if not self.chave:
+            raise ErroProvedor("LLM_API_KEY nao configurada")
+        try:
+            resposta = self._cliente.post(
+                f"{self.base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {self.chave}"},
+                json={
+                    "model": self.modelo,
+                    "temperature": 0,
+                    "max_tokens": self.max_tokens,
+                    "messages": self._traduzir_mensagens(mensagens),
+                    "tools": self._traduzir_ferramentas(ferramentas),
+                },
+            )
+            resposta.raise_for_status()
+            dados = resposta.json()
+        except httpx.HTTPStatusError as erro:
+            raise ErroProvedor(f"provedor respondeu HTTP {erro.response.status_code}") from erro
+        except httpx.HTTPError as erro:
+            raise ErroProvedor(f"falha de rede/timeout com o provedor: {erro}") from erro
+
+        mensagem = dados["choices"][0]["message"]
+        chamadas = mensagem.get("tool_calls") or []
+        if chamadas:
+            chamada = chamadas[0]
+            try:
+                argumentos = json.loads(chamada["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                argumentos = {}
+            return {
+                "tipo": "chamada_ferramenta",
+                "id": chamada.get("id", "chamada-0"),
+                "nome": chamada["function"]["name"],
+                "argumentos": argumentos,
+            }
+        texto = mensagem.get("content") or ""
+        return {"tipo": "resposta", "texto": texto,
+                "citacoes": _CITACAO.findall(texto)}

@@ -21,6 +21,10 @@ from app import tools
 NAO_SEI = "Nao sei: nao encontrei base nos documentos."
 
 
+class ErroProvedor(Exception):
+    """Falha do provedor (rede, HTTP, chave ausente): vira recusa limpa."""
+
+
 @dataclass
 class Ferramenta:
     nome: str
@@ -97,6 +101,7 @@ class ProvedorMock:
             pergunta = mensagens[-1]["conteudo"]
             return {
                 "tipo": "chamada_ferramenta",
+                "id": "chamada-0",
                 "nome": "buscar_documentos",
                 "argumentos": {"consulta": pergunta},
             }
@@ -129,7 +134,12 @@ def executar_agente(
     fontes: list[dict] = []
 
     for _ in range(max_passos):
-        decisao = provedor.decidir(mensagens, schemas_das_ferramentas())
+        try:
+            decisao = provedor.decidir(mensagens, schemas_das_ferramentas())
+        except ErroProvedor as erro:
+            rastro.append({"nome": "provedor", "erro": str(erro)})
+            return {"resposta": NAO_SEI, "fontes": fontes,
+                    "ferramentas_chamadas": rastro}
 
         if decisao.get("tipo") == "resposta":
             citacoes = decisao.get("citacoes") or []
@@ -145,17 +155,20 @@ def executar_agente(
 
         nome = decisao.get("nome", "")
         argumentos = decisao.get("argumentos") or {}
+        chamada_id = decisao.get("id", f"chamada-{len(rastro)}")
+        mensagens.append({"papel": "assistente_chamada", "id": chamada_id,
+                          "nome": nome, "argumentos": argumentos})
         ferramenta = FERRAMENTAS.get(nome)
         if ferramenta is None:
             rastro.append({"nome": nome, "argumentos": argumentos,
                            "erro": "ferramenta desconhecida"})
-            mensagens.append({"papel": "ferramenta", "nome": nome,
+            mensagens.append({"papel": "ferramenta", "id": chamada_id, "nome": nome,
                               "resultado": None, "erro": "ferramenta desconhecida"})
             continue
         erro = _validar_argumentos(ferramenta, argumentos)
         if erro:
             rastro.append({"nome": nome, "argumentos": argumentos, "erro": erro})
-            mensagens.append({"papel": "ferramenta", "nome": nome,
+            mensagens.append({"papel": "ferramenta", "id": chamada_id, "nome": nome,
                               "resultado": None, "erro": erro})
             continue
         resultado = ferramenta.funcao(**argumentos)
@@ -166,7 +179,8 @@ def executar_agente(
             "argumentos": argumentos,
             "resultados": len(resultado) if isinstance(resultado, list) else 1,
         })
-        mensagens.append({"papel": "ferramenta", "nome": nome, "resultado": resultado})
+        mensagens.append({"papel": "ferramenta", "id": chamada_id, "nome": nome,
+                          "resultado": resultado})
 
     # Teto de passos atingido: recusa em vez de travar ou inventar.
     return {"resposta": NAO_SEI, "fontes": fontes, "ferramentas_chamadas": rastro}

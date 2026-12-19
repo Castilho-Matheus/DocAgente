@@ -11,8 +11,15 @@ app = FastAPI(title="DocAgente", version="0.2.0")
 
 
 def modo() -> str:
-    # Provedor real entra atras da mesma interface; hoje so o mock existe.
-    return os.getenv("LLM_PROVIDER", "mock")
+    return os.getenv("DOCAGENTE_PROVEDOR", os.getenv("LLM_PROVIDER", "mock"))
+
+
+def _provedor():
+    if modo() == "llm":
+        from app.provedor_llm import ProvedorCompativelOpenAI
+
+        return ProvedorCompativelOpenAI()
+    return None  # mock deterministico, padrao sem custo
 
 
 class Pergunta(BaseModel):
@@ -31,5 +38,5 @@ def documentos() -> dict:
 
 @app.post("/perguntas")
 def perguntas(pergunta: Pergunta) -> dict:
-    resultado = executar_agente(pergunta.texto)
+    resultado = executar_agente(pergunta.texto, provedor=_provedor())
     return {**resultado, "modo": modo()}

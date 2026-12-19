@@ -2,7 +2,7 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: semana 2 em andamento — laço de agente com registro de ferramentas e provedor mock extrativo (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem; o provedor real de LLM entra como adaptador atrás da mesma interface). Ainda não é um sistema em produção.
+> Status: semana 2 em andamento — laço de agente com registro de ferramentas e provedor mock extrativo como padrão (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem) e provedor real opcional via API compatível com OpenAI, pensado para a Groq gratuita (`openai/gpt-oss-20b`); a chave fica só no `.env` local. Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
@@ -10,6 +10,7 @@ Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling,
 ## Arquitetura planejada
 - `app/` — API FastAPI (`/health`, `/documentos`, `/perguntas`)
 - `app/agente.py` — laço do agente, registro de ferramentas com schemas e travas de citação/recusa fora do provedor
+- `app/provedor_llm.py` — adaptador de provedor real (formato OpenAI), configurável por env; `DOCAGENTE_PROVEDOR=mock|llm`
 - `app/tools.py` — ferramentas testáveis: `buscar_documentos`, `ler_trecho`, `listar_documentos`
 - `app/ingestao.py` — chunking puro (800 caracteres, 120 de overlap) com metadados de posição para citação verificável
 - `mcp_server/` — servidor MCP expondo as mesmas ferramentas (semana 3)
