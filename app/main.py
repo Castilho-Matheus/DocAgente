@@ -1,5 +1,21 @@
 """API FastAPI do DocAgente: perguntas passam pelo laco do agente."""
 import os
+from pathlib import Path
+
+
+def _carregar_env() -> None:
+    """Carrega o .env local (se existir) sem sobrescrever o ambiente."""
+    arquivo = Path(__file__).resolve().parent.parent / ".env"
+    if not arquivo.is_file():
+        return
+    for linha in arquivo.read_text(encoding="utf-8").splitlines():
+        linha = linha.strip()
+        if linha and not linha.startswith("#") and "=" in linha:
+            chave, valor = linha.split("=", 1)
+            os.environ.setdefault(chave.strip(), valor.strip())
+
+
+_carregar_env()
 
 from fastapi import FastAPI
 from pydantic import BaseModel

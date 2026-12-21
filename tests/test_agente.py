@@ -67,7 +67,8 @@ def test_registro_tem_as_tres_ferramentas_com_schema():
     assert nomes == {"buscar_documentos", "listar_documentos", "ler_trecho"}
 
 
-def test_api_devolve_rastro_e_modo():
+def test_api_devolve_rastro_e_modo(monkeypatch):
+    monkeypatch.setenv("DOCAGENTE_PROVEDOR", "mock")
     r = client.post("/perguntas", json={"texto": "horario da secretaria"})
     corpo = r.json()
     assert corpo["modo"] == "mock"

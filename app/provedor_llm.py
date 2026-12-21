@@ -39,7 +39,7 @@ class ProvedorCompativelOpenAI:
     ):
         self.base_url = (base_url or os.getenv(
             "LLM_BASE_URL", "https://api.groq.com/openai/v1")).rstrip("/")
-        self.chave = chave or os.getenv("LLM_API_KEY", "")
+        self.chave = chave if chave is not None else os.getenv("LLM_API_KEY", "")
         self.modelo = modelo or os.getenv("LLM_MODELO", "openai/gpt-oss-20b")
         self.timeout = float(os.getenv("LLM_TIMEOUT_SEGUNDOS", "30"))
         self.max_tokens = int(os.getenv("LLM_MAX_TOKENS", "600"))
@@ -82,7 +82,7 @@ class ProvedorCompativelOpenAI:
         } for f in ferramentas]
 
     def decidir(self, mensagens: list[dict], ferramentas: list[dict]) -> dict:
-        if not self.chave:
+        if not self.chave or self.chave == "COLE_A_CHAVE_AQUI":
             raise ErroProvedor("LLM_API_KEY nao configurada")
         try:
             resposta = self._cliente.post(
