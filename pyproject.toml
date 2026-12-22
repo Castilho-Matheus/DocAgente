@@ -20,7 +20,7 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [tool.setuptools.packages.find]
-include = ["app*", "mcp_server*"]
+include = ["app*", "mcp_server*", "evals*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

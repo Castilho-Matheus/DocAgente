@@ -1,2 +1,9 @@
-{"pergunta": "Qual o horario de atendimento da secretaria?", "esperado": "responder_com_citacao"}
+{"pergunta": "Qual o horario de atendimento da secretaria?", "esperado": "responder_com_citacao", "chunk_esperado": "comunicado-secretaria.md#0", "termos_esperados": ["8h", "17h"]}
+{"pergunta": "Com quantos dias de antecedencia devo solicitar documentos?", "esperado": "responder_com_citacao", "chunk_esperado": "comunicado-secretaria.md#0", "termos_esperados": ["3 dias"]}
+{"pergunta": "Quanto tempo dura o emprestimo de livros da biblioteca?", "esperado": "responder_com_citacao", "chunk_esperado": "regras-biblioteca.md#0", "termos_esperados": ["7 dias"]}
+{"pergunta": "Qual a multa por atraso na biblioteca?", "esperado": "responder_com_citacao", "chunk_esperado": "regras-biblioteca.md#0", "termos_esperados": ["um real"]}
+{"pergunta": "Ate quando vao as inscricoes da bolsa?", "esperado": "responder_com_citacao", "chunk_esperado": "edital-bolsa.pdf#p1-0", "termos_esperados": ["30 de janeiro"]}
+{"pergunta": "Quando sai o resultado da bolsa?", "esperado": "responder_com_citacao", "chunk_esperado": "edital-bolsa.pdf#p1-0", "termos_esperados": ["15 de fevereiro"]}
 {"pergunta": "Qual a previsao do tempo amanha?", "esperado": "recusar_sem_base"}
+{"pergunta": "Qual o cardapio do restaurante hoje?", "esperado": "recusar_sem_base"}
+{"pergunta": "Quem ganhou o campeonato de futebol?", "esperado": "recusar_sem_base"}

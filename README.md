@@ -2,7 +2,7 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: semana 3 em andamento (servidor MCP) — semana 2 concluída — laço de agente com registro de ferramentas e provedor mock extrativo como padrão (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem) e provedor real opcional via API compatível com OpenAI, **testado com a Groq gratuita** (`openai/gpt-oss-20b`) em 21/12/2026: pergunta respondível citou o trecho correto, pergunta sem base recusou sem inventar e a listagem de documentos passou pela ferramenta; a chave fica só no `.env` local. Ainda não é um sistema em produção.
+> Status: semana 3 em andamento (servidor MCP e evals publicados; falta o deploy) — semana 2 concluída — laço de agente com registro de ferramentas e provedor mock extrativo como padrão (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem) e provedor real opcional via API compatível com OpenAI, **testado com a Groq gratuita** (`openai/gpt-oss-20b`) em 21/12/2026: pergunta respondível citou o trecho correto, pergunta sem base recusou sem inventar e a listagem de documentos passou pela ferramenta; a chave fica só no `.env` local. Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
@@ -52,3 +52,11 @@ Pergunta: "qual o horário de atendimento da secretaria?" → o agente chama
 `buscar_documentos`, responde de forma extrativa citando o documento e
 devolve o rastro em `ferramentas_chamadas`. Sem base nos documentos, a
 resposta é "não sei" — trava determinística, fora do provedor.
+
+## Evals
+
+`python -m evals.rodar_evals` roda 9 casos (6 responder com citação +
+3 recusar sem base) em modo mock, sem chave nem custo, e gera
+`evals/relatorio.md`. Resultado atual em mock: 100% de acerto, citação
+e recusa — o mock é extrativo, então isso mede o laço e as travas, não
+qualidade de LLM. Com `--llm`, roda no provedor real configurado.
