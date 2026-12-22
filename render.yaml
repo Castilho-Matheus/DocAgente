@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: docagente
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DOCAGENTE_PROVEDOR
+        value: mock
