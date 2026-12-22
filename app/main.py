@@ -18,9 +18,11 @@ def _carregar_env() -> None:
 _carregar_env()
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from app.agente import executar_agente
+from app.pagina import PAGINA_CHAT
 from app.tools import listar_documentos
 
 app = FastAPI(title="DocAgente", version="0.2.0")
@@ -40,6 +42,11 @@ def _provedor():
 
 class Pergunta(BaseModel):
     texto: str
+
+
+@app.get("/", response_class=HTMLResponse)
+def pagina_chat() -> str:
+    return PAGINA_CHAT
 
 
 @app.get("/health")

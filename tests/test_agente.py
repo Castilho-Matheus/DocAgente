@@ -74,3 +74,10 @@ def test_api_devolve_rastro_e_modo(monkeypatch):
     assert corpo["modo"] == "mock"
     assert corpo["ferramentas_chamadas"][0]["nome"] == "buscar_documentos"
     assert corpo["fontes"]
+
+
+def test_pagina_chat_servida_na_raiz():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "DocAgente" in r.text
+    assert "/perguntas" in r.text
