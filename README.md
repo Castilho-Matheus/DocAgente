@@ -2,7 +2,7 @@
 
 Protótipo público de agente que lê documentos de uma base pequena e responde perguntas com citações, usando ferramentas de busca em vez de responder de memória.
 
-> Status: semana 3 em andamento (servidor MCP e evals publicados; falta o deploy) — semana 2 concluída — laço de agente com registro de ferramentas e provedor mock extrativo como padrão (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem) e provedor real opcional via API compatível com OpenAI, **testado com a Groq gratuita** (`openai/gpt-oss-20b`) em 21/12/2026: pergunta respondível citou o trecho correto, pergunta sem base recusou sem inventar e a listagem de documentos passou pela ferramenta; a chave fica só no `.env` local. Ainda não é um sistema em produção.
+> Status: semana 3 concluída (servidor MCP, evals e deploy público) — semana 2 concluída — laço de agente com registro de ferramentas e provedor mock extrativo como padrão (simula o protocolo de tool calling, mas a resposta é montada do trecho encontrado, sem geração de linguagem) e provedor real opcional via API compatível com OpenAI, **testado com a Groq gratuita** (`openai/gpt-oss-20b`) em 21/12/2026: pergunta respondível citou o trecho correto, pergunta sem base recusou sem inventar e a listagem de documentos passou pela ferramenta; a chave fica só no `.env` local. Ainda não é um sistema em produção.
 
 ## Objetivo
 Fechar, com prova pública, os gaps de Python/FastAPI, agentes com tool calling, MCP, evals, pytest, Docker e deploy — mirando vagas iniciais de IA/automação.
@@ -60,3 +60,12 @@ resposta é "não sei" — trava determinística, fora do provedor.
 `evals/relatorio.md`. Resultado atual em mock: 100% de acerto, citação
 e recusa — o mock é extrativo, então isso mede o laço e as travas, não
 qualidade de LLM. Com `--llm`, roda no provedor real configurado.
+
+## Demo pública
+
+https://docagente.onrender.com — `/health`, `/documentos`, `/docs` e
+`POST /perguntas`. Roda em **modo mock** (extrativo, sem LLM) no plano
+gratuito do Render: dorme após ~15 min sem tráfego e a primeira
+requisição pode levar ~1 min para acordar. O provedor real (Groq) foi
+validado localmente; não fica exposto publicamente para não consumir a
+cota gratuita.
