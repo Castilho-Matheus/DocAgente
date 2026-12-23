@@ -9,6 +9,8 @@ Uso: python -m evals.rodar_evals [--llm]
 Sai com codigo != 0 se algum caso falhar.
 """
 import argparse
+import os
+import re
 import json
 import sys
 import time
@@ -136,23 +138,35 @@ def main(argv: list[str] | None = None) -> int:
         "--llm", action="store_true",
         help="usa o provedor real configurado por env (padrao: mock)",
     )
+    parser.add_argument(
+        "--modelo", default=None,
+        help="modelo do provedor real (sobrescreve LLM_MODELO)",
+    )
     args = parser.parse_args(argv)
 
     provedor = None
     modo = "mock"
     if args.llm:
+        if args.modelo:
+            os.environ["LLM_MODELO"] = args.modelo
         from app.provedor_llm import ProvedorCompativelOpenAI
         provedor = ProvedorCompativelOpenAI()
-        modo = "llm"
+        modo = f"llm ({provedor.modelo})"
 
     resumo = resumir(rodar(carregar_casos(), provedor=provedor), modo)
-    RELATORIO_MD.write_text(gerar_relatorio_md(resumo), encoding="utf-8")
-    RELATORIO_JSON.write_text(
+    if args.llm:
+        slug = re.sub(r"[^a-z0-9]+", "-", provedor.modelo.lower()).strip("-")
+        destino_md = BASE / f"relatorio-{slug}.md"
+        destino_json = BASE / f"relatorio-{slug}.json"
+    else:
+        destino_md, destino_json = RELATORIO_MD, RELATORIO_JSON
+    destino_md.write_text(gerar_relatorio_md(resumo), encoding="utf-8")
+    destino_json.write_text(
         json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(
         f"{resumo['aprovados']}/{resumo['total_casos']} casos aprovados "
-        f"(modo {modo}); relatorio em evals/relatorio.md"
+        f"(modo {modo}); relatorio em evals/{destino_md.name}"
     )
     return 0 if resumo["aprovados"] == resumo["total_casos"] else 1
 
