@@ -61,6 +61,21 @@ resposta é "não sei" — trava determinística, fora do provedor.
 e recusa — o mock é extrativo, então isso mede o laço e as travas, não
 qualidade de LLM. Com `--llm`, roda no provedor real configurado.
 
+Comparação de modelos (Groq gratuita, 24/12/2026, relatórios em
+`evals/relatorio-openai-gpt-oss-*.md`):
+
+| Modelo | Acerto | Citação correta | Recusa correta | Latência média |
+|---|---|---|---|---|
+| `openai/gpt-oss-20b` | 9/9 (100%) | 100% | 100% | 6,3 s |
+| `openai/gpt-oss-120b` | 8/9 (89%) | 100% | 100% | 27,9 s |
+
+Notas honestas: a latência inclui esperas de retry — o plano gratuito
+limita 10 requisições/minuto e 100/dia, e cada pergunta faz 2 chamadas
+ao LLM. O único caso reprovado do 120b foi o último, por HTTP 429 com
+a cota diária esgotada (100/100), não por resposta incorreta; erro do
+provedor nunca conta como acerto nos relatórios. A latência do 120b
+inclui as esperas de retry contra essa cota diária esgotada.
+
 ## Demo pública
 
 https://docagente.onrender.com — `/health`, `/documentos`, `/docs` e
