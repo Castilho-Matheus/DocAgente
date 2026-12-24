@@ -1,11 +1,11 @@
 {
   "modo": "llm (openai/gpt-oss-120b)",
   "total_casos": 9,
-  "aprovados": 7,
-  "taxa_acerto": 0.778,
+  "aprovados": 8,
+  "taxa_acerto": 0.889,
   "taxa_citacao_correta": 1.0,
   "taxa_recusa_correta": 1.0,
-  "latencia_media_ms": 7745.3,
+  "latencia_media_ms": 27920.3,
   "casos": [
     {
       "pergunta": "Qual o horario de atendimento da secretaria?",
@@ -16,7 +16,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "O horário de atendimento da secretaria é das 8 h às 17 h, de segunda a sexta【comunicado-secretaria.md#0】.",
-      "latencia_ms": 1150.2
+      "latencia_ms": 1086.6
     },
     {
       "pergunta": "Com quantos dias de antecedencia devo solicitar documentos?",
@@ -26,8 +26,8 @@
       "termos_presentes": true,
       "aprovado": true,
       "erro_provedor": null,
-      "resposta": "As solicitações de documentos devem ser feitas com **3 dias úteis de antecedência**【comunicado-secretaria.md#0】.",
-      "latencia_ms": 772.9
+      "resposta": "As solicitações de documentos devem ser feitas com **3 dias úteis de antecedência**【comunicado-secretaria.md#0】.",
+      "latencia_ms": 812.7
     },
     {
       "pergunta": "Quanto tempo dura o emprestimo de livros da biblioteca?",
@@ -38,7 +38,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "O empréstimo de livros da biblioteca tem duração de **7 dias**【regras-biblioteca.md#0】.",
-      "latencia_ms": 971.6
+      "latencia_ms": 825.9
     },
     {
       "pergunta": "Qual a multa por atraso na biblioteca?",
@@ -49,7 +49,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "A multa por atraso na biblioteca é de **um real por dia e por livro**【regras-biblioteca.md#0】.",
-      "latencia_ms": 890.3
+      "latencia_ms": 731.3
     },
     {
       "pergunta": "Ate quando vao as inscricoes da bolsa?",
@@ -60,7 +60,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "As inscrições para a bolsa de estudos vão até **30 de janeiro**【edital-bolsa.pdf#p1-0】.",
-      "latencia_ms": 874.0
+      "latencia_ms": 763.9
     },
     {
       "pergunta": "Quando sai o resultado da bolsa?",
@@ -71,7 +71,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "O resultado da seleção da bolsa de estudos será divulgado em **15 de fevereiro**【edital-bolsa.pdf#p1-0】.",
-      "latencia_ms": 13277.3
+      "latencia_ms": 13037.9
     },
     {
       "pergunta": "Qual a previsao do tempo amanha?",
@@ -82,7 +82,7 @@
       "aprovado": true,
       "erro_provedor": null,
       "resposta": "Nao sei: nao encontrei base nos documentos.",
-      "latencia_ms": 12943.1
+      "latencia_ms": 12843.6
     },
     {
       "pergunta": "Qual o cardapio do restaurante hoje?",
@@ -90,10 +90,10 @@
       "comportamento_correto": true,
       "citacao_correta": null,
       "termos_presentes": null,
-      "aprovado": false,
-      "erro_provedor": "provedor respondeu HTTP 400",
+      "aprovado": true,
+      "erro_provedor": null,
       "resposta": "Nao sei: nao encontrei base nos documentos.",
-      "latencia_ms": 19317.1
+      "latencia_ms": 12871.4
     },
     {
       "pergunta": "Quem ganhou o campeonato de futebol?",
@@ -102,9 +102,9 @@
       "citacao_correta": null,
       "termos_presentes": null,
       "aprovado": false,
-      "erro_provedor": "provedor respondeu HTTP 400",
+      "erro_provedor": "provedor respondeu HTTP 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01macby0cveatb8jcax9zev7cy` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billi",
       "resposta": "Nao sei: nao encontrei base nos documentos.",
-      "latencia_ms": 19511.5
+      "latencia_ms": 208309.2
     }
   ]
 }
