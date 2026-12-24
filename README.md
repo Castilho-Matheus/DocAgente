@@ -1,10 +1,10 @@
 # DocAgente
 
 Agente que responde perguntas sobre uma base pequena de documentos
-usando ferramentas de busca, com citação do trecho usado — e que diz
+usando ferramentas de busca, com citação do trecho usado e que diz
 "não sei" quando os documentos não trazem a resposta, em vez de inventar.
 
-**Demo pública:** https://docagente.onrender.com — página de chat na
+**Demo pública:** https://docagente.onrender.com página de chat na
 raiz, `/health`, `/documentos`, `/docs` e `POST /perguntas`. Roda em
 modo mock (extrativo, sem LLM) no plano gratuito do Render: dorme após
 ~15 min sem tráfego e a primeira requisição pode levar ~1 min para
@@ -116,7 +116,7 @@ LLM_MODELO=openai/gpt-oss-20b
 ## Evals e comparação de modelos
 
 `python -m evals.rodar_evals` roda os 9 casos em mock, sem chave nem
-custo: 100% de acerto, citação e recusa — o mock é extrativo, então
+custo: 100% de acerto, citação e recusa. O mock é extrativo, então
 isso mede o laço e as travas, não qualidade de LLM. Com `--llm
 --modelo <modelo>`, roda no provedor real e gera um relatório por
 modelo.
@@ -129,10 +129,10 @@ Comparação na Groq gratuita (24/12/2026, relatórios em
 | `openai/gpt-oss-20b` | 9/9 (100%) | 100% | 100% | 6,3 s |
 | `openai/gpt-oss-120b` | 8/9 (89%) | 100% | 100% | 27,9 s |
 
-Notas honestas: a latência inclui esperas de retry — o plano gratuito
+Notas honestas: a latência inclui esperas de retry pois o plano gratuito
 limita 10 requisições/minuto e 100/dia, e cada pergunta faz 2 chamadas
 ao LLM. O único caso reprovado do 120b foi o último, por HTTP 429 com
-a cota diária esgotada (100/100), não por resposta incorreta; erro do
+a cota diária esgotada (100/100), não por resposta incorreta. Erro do
 provedor nunca conta como acerto nos relatórios. A latência do 120b
 inclui as esperas de retry contra essa cota diária esgotada.
 
