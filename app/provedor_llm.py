@@ -12,22 +12,20 @@ texto final para o laco validar.
 """
 import json
 import os
-import re
 
 import httpx
 
 from app.agente import ErroProvedor
+from app.citacoes import extrair_citacoes
 
 PROMPT_SISTEMA = (
     "Voce responde perguntas sobre documentos usando as ferramentas. "
     "Responda somente a partir dos trechos devolvidos pelas ferramentas, "
-    "citando cada trecho usado no formato [chunk_id]. Se as ferramentas "
+    "citando cada trecho usado com o chunk_id entre delimitadores, como "
+    "[chunk_id] ou 【chunk_id】. Se as ferramentas "
     "nao trouxerem base suficiente, diga que nao sabe. Nunca invente "
     "citacoes nem informacao fora dos trechos."
 )
-
-_CITACAO = re.compile(r"\[([^\[\]]+#[^\[\]]+)\]")
-
 
 class ProvedorCompativelOpenAI:
     def __init__(
@@ -119,4 +117,4 @@ class ProvedorCompativelOpenAI:
             }
         texto = mensagem.get("content") or ""
         return {"tipo": "resposta", "texto": texto,
-                "citacoes": _CITACAO.findall(texto)}
+                "citacoes": extrair_citacoes(texto)}

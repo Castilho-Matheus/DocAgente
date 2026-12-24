@@ -18,6 +18,7 @@ import unicodedata
 from pathlib import Path
 
 from app.agente import NAO_SEI, executar_agente
+from app.citacoes import extrair_citacoes
 
 BASE = Path(__file__).resolve().parent
 DATASET = BASE / "perguntas.jsonl"
@@ -27,7 +28,11 @@ RELATORIO_JSON = BASE / "relatorio.json"
 
 def _normalizar(texto: str) -> str:
     sem_acento = unicodedata.normalize("NFKD", texto)
-    return "".join(c for c in sem_acento if not unicodedata.combining(c)).lower()
+    sem_acento = "".join(
+        c for c in sem_acento if not unicodedata.combining(c)
+    ).lower()
+    espacos_normalizados = " ".join(sem_acento.split())
+    return re.sub(r"(?<=\d) (?=[a-z])", "", espacos_normalizados)
 
 
 def pontuar(caso: dict, resultado: dict) -> dict:
@@ -40,7 +45,7 @@ def pontuar(caso: dict, resultado: dict) -> dict:
         termos = None
     else:
         comportamento = not recusou
-        citacao = f"[{caso['chunk_esperado']}]" in resposta
+        citacao = caso["chunk_esperado"] in extrair_citacoes(resposta)
         normalizada = _normalizar(resposta)
         termos = all(
             _normalizar(t) in normalizada

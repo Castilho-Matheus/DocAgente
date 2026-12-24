@@ -38,6 +38,22 @@ def test_traduz_chamada_e_resposta_com_citacao_valida():
     assert len(chamadas) == 2
 
 
+def test_citacao_com_colchetes_unicode_e_validada():
+    chamadas = []
+
+    def handler(request):
+        chamadas.append(request)
+        if len(chamadas) == 1:
+            return _resposta_tool_call()
+        return _resposta_texto(
+            "O atendimento e das 8h as 17h "
+            "【comunicado-secretaria.md#0】.")
+
+    r = executar_agente("horario da secretaria?", provedor=_provedor(handler))
+    assert "8h as 17h" in r["resposta"]
+    assert r["fontes"][0]["chunk_id"] == "comunicado-secretaria.md#0"
+
+
 def test_citacao_inventada_do_llm_e_rejeitada():
     estado = {"n": 0}
 
