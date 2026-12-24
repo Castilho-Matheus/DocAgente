@@ -70,7 +70,7 @@ def test_citacao_inventada_do_llm_e_rejeitada():
 def test_erro_429_vira_recusa_limpa_com_erro_no_rastro():
     r = executar_agente(
         "horario?",
-        provedor=_provedor(lambda request: httpx.Response(429, json={})),
+        provedor=_provedor(lambda request: httpx.Response(429, json={}, headers={"retry-after": "0"})),
     )
     assert r["resposta"] == NAO_SEI
     assert "429" in r["ferramentas_chamadas"][0]["erro"]
@@ -90,3 +90,23 @@ def test_sem_chave_recusa_sem_chamar_rede():
     r = executar_agente("horario?", provedor=provedor)
     assert r["resposta"] == NAO_SEI
     assert "LLM_API_KEY" in r["ferramentas_chamadas"][0]["erro"]
+
+
+def test_429_espera_retry_after_e_tenta_de_novo(monkeypatch):
+    import app.provedor_llm as modulo
+    esperas = []
+    monkeypatch.setattr(modulo.time, "sleep", esperas.append)
+    chamadas = {"n": 0}
+
+    def handler(request):
+        chamadas["n"] += 1
+        if chamadas["n"] == 1:
+            return httpx.Response(429, json={}, headers={"retry-after": "7"})
+        return _resposta_tool_call()
+
+    provedor = _provedor(handler)
+    decisao = provedor.decidir(
+        [{"papel": "usuario", "conteudo": "horario?"}], []
+    )
+    assert decisao["tipo"] == "chamada_ferramenta"
+    assert esperas == [7.0]
