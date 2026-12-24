@@ -18,7 +18,6 @@ import unicodedata
 from pathlib import Path
 
 from app.agente import NAO_SEI, executar_agente
-from app.citacoes import extrair_citacoes
 
 BASE = Path(__file__).resolve().parent
 DATASET = BASE / "perguntas.jsonl"
@@ -28,11 +27,7 @@ RELATORIO_JSON = BASE / "relatorio.json"
 
 def _normalizar(texto: str) -> str:
     sem_acento = unicodedata.normalize("NFKD", texto)
-    sem_acento = "".join(
-        c for c in sem_acento if not unicodedata.combining(c)
-    ).lower()
-    espacos_normalizados = " ".join(sem_acento.split())
-    return re.sub(r"(?<=\d) (?=[a-z])", "", espacos_normalizados)
+    return "".join(c for c in sem_acento if not unicodedata.combining(c)).lower()
 
 
 def pontuar(caso: dict, resultado: dict) -> dict:
@@ -45,13 +40,24 @@ def pontuar(caso: dict, resultado: dict) -> dict:
         termos = None
     else:
         comportamento = not recusou
-        citacao = caso["chunk_esperado"] in extrair_citacoes(resposta)
+        citacao = f"[{caso['chunk_esperado']}]" in resposta
         normalizada = _normalizar(resposta)
         termos = all(
             _normalizar(t) in normalizada
             for t in caso.get("termos_esperados", [])
         )
-    aprovado = comportamento and citacao is not False and termos is not False
+    # Erro do provedor (ex.: HTTP 429 da cota gratuita) vira recusa limpa
+    # no laco, mas NAO conta como acerto: sem isso, recusas por erro
+    # inflam a taxa de recusa correta.
+    erro_provedor = next(
+        (c.get("erro") for c in resultado.get("ferramentas_chamadas", [])
+         if c.get("nome") == "provedor"),
+        None,
+    )
+    aprovado = (
+        comportamento and citacao is not False and termos is not False
+        and not erro_provedor
+    )
     return {
         "pergunta": caso["pergunta"],
         "esperado": caso["esperado"],
@@ -59,13 +65,16 @@ def pontuar(caso: dict, resultado: dict) -> dict:
         "citacao_correta": citacao,
         "termos_presentes": termos,
         "aprovado": aprovado,
+        "erro_provedor": erro_provedor,
         "resposta": resposta,
     }
 
 
-def rodar(casos: list[dict], provedor=None) -> list[dict]:
+def rodar(casos: list[dict], provedor=None, pausa_segundos: float = 0) -> list[dict]:
     resultados = []
-    for caso in casos:
+    for indice, caso in enumerate(casos):
+        if indice and pausa_segundos:
+            time.sleep(pausa_segundos)
         inicio = time.perf_counter()
         resultado = executar_agente(caso["pergunta"], provedor=provedor)
         latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
@@ -144,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
         help="usa o provedor real configurado por env (padrao: mock)",
     )
     parser.add_argument(
+        "--pausa-segundos", type=float, default=2.0,
+        help="pausa entre casos no modo llm (respeita a cota gratuita)",
+    )
+    parser.add_argument(
         "--modelo", default=None,
         help="modelo do provedor real (sobrescreve LLM_MODELO)",
     )
@@ -158,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         provedor = ProvedorCompativelOpenAI()
         modo = f"llm ({provedor.modelo})"
 
-    resumo = resumir(rodar(carregar_casos(), provedor=provedor), modo)
+    resumo = resumir(rodar(carregar_casos(), provedor=provedor, pausa_segundos=args.pausa_segundos if args.llm else 0), modo)
     if args.llm:
         slug = re.sub(r"[^a-z0-9]+", "-", provedor.modelo.lower()).strip("-")
         destino_md = BASE / f"relatorio-{slug}.md"

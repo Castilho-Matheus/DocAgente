@@ -21,30 +21,15 @@ def test_pontuacao_reprova_caso_errado():
     assert pontuar(caso, errado)["aprovado"] is False
 
 
-def test_pontuacao_aceita_citacao_com_colchetes_unicode():
-    caso = {
-        "pergunta": "Qual o horario da secretaria?",
-        "esperado": "responder_com_citacao",
-        "chunk_esperado": "comunicado-secretaria.md#0",
-        "termos_esperados": ["8h"],
-    }
+def test_erro_do_provedor_nao_conta_como_recusa_correta():
+    caso = {"pergunta": "Qual a previsao do tempo?",
+            "esperado": "recusar_sem_base"}
     resultado = {
-        "resposta": "Abre as 8h 【comunicado-secretaria.md#0】."
+        "resposta": "Nao sei: nao encontrei base nos documentos.",
+        "ferramentas_chamadas": [
+            {"nome": "provedor", "erro": "provedor respondeu HTTP 429"}
+        ],
     }
-    assert pontuar(caso, resultado)["aprovado"] is True
-
-
-def test_pontuacao_normaliza_espacos_unicode_em_numeros_e_unidades():
-    caso = {
-        "pergunta": "Qual o horario da secretaria?",
-        "esperado": "responder_com_citacao",
-        "chunk_esperado": "comunicado-secretaria.md#0",
-        "termos_esperados": ["8h", "17h", "3 dias"],
-    }
-    resultado = {
-        "resposta": (
-            "Atendimento das 8\u202fh às 17\u202fh. "
-            "Solicite com 3\u202fdias 【comunicado-secretaria.md#0】."
-        )
-    }
-    assert pontuar(caso, resultado)["aprovado"] is True
+    pontuacao = pontuar(caso, resultado)
+    assert pontuacao["erro_provedor"] == "provedor respondeu HTTP 429"
+    assert pontuacao["aprovado"] is False
