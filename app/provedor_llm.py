@@ -109,8 +109,20 @@ class ProvedorCompativelOpenAI:
                 dados = resposta.json()
                 break
             except httpx.HTTPStatusError as erro:
+                # Inclui a mensagem do provedor (sem a chave): um HTTP 400
+                # sem o corpo e indepuravel no relatorio de evals.
+                detalhe = ""
+                try:
+                    corpo = erro.response.json()
+                    detalhe = str(
+                        corpo.get("error", {}).get("message")
+                        or corpo.get("message") or ""
+                    )[:300]
+                except Exception:
+                    detalhe = erro.response.text[:300]
                 raise ErroProvedor(
                     f"provedor respondeu HTTP {erro.response.status_code}"
+                    + (f": {detalhe}" if detalhe else "")
                 ) from erro
             except httpx.HTTPError as erro:
                 raise ErroProvedor(

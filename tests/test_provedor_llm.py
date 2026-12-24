@@ -110,3 +110,10 @@ def test_429_espera_retry_after_e_tenta_de_novo(monkeypatch):
     )
     assert decisao["tipo"] == "chamada_ferramenta"
     assert esperas == [7.0]
+
+
+def test_erro_http_inclui_mensagem_do_provedor():
+    provedor = _provedor(lambda request: httpx.Response(
+        400, json={"error": {"message": "tool call invalida"}}))
+    r = executar_agente("qual o horario da secretaria?", provedor=provedor)
+    assert "HTTP 400: tool call invalida" in r["ferramentas_chamadas"][0]["erro"]
